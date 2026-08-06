@@ -1,4 +1,10 @@
+using CoreWebApi.Application.Services.Interfaces;
+using CoreWebApi.Application.Services.Implementations;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// DI Container'a servisimizi ekliyoruz
+builder.Services.AddScoped<IHealthService, HealthService>();
 
 // 1. Controller desteğini sisteme ekliyoruz
 builder.Services.AddControllers();

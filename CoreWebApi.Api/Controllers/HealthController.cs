@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using CoreWebApi.Application.Services.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CoreWebApi.Api.Controllers
 {
@@ -6,17 +7,21 @@ namespace CoreWebApi.Api.Controllers
     [Route("api/[controller]")]
     public class HealthController : ControllerBase
     {
+        private readonly IHealthService _healthService;
+
+        // Dependency Injection (Constructor Injection) tam olarak burada yapılıyor.
+        // Sisteme "Bana bir IHealthService ver" diyoruz.
+        public HealthController(IHealthService healthService)
+        {
+            _healthService = healthService;
+        }
+
         [HttpGet]
         public IActionResult Get()
         {
-            var response = new
-            {
-                Status = "Healthy",
-                Message = "CoreWebApi sistemi sorunsuz çalışıyor.",
-                Timestamp = DateTime.UtcNow
-            };
-
-            return Ok(response);
+            // Artık veriyi Controller'da üretmiyoruz, servisten alıyoruz
+            var result = _healthService.GetSystemStatus();
+            return Ok(result);
         }
     }
 }
