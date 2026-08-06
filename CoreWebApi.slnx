@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CoreWebApi.Api/CoreWebApi.Api.csproj" />
+  <Project Path="CoreWebApi.Application/CoreWebApi.Application.csproj" />
+  <Project Path="CoreWebApi.Domain/CoreWebApi.Domain.csproj" />
+  <Project Path="CoreWebApi.Infrastructure/CoreWebApi.Infrastructure.csproj" />
+</Solution>
