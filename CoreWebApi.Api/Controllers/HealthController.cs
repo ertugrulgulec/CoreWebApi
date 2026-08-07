@@ -1,27 +1,37 @@
-﻿using CoreWebApi.Application.Services.Interfaces;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 
 namespace CoreWebApi.Api.Controllers
 {
-    [ApiController]
     [Route("api/[controller]")]
+    [ApiController]
     public class HealthController : ControllerBase
     {
-        private readonly IHealthService _healthService;
-
-        // Dependency Injection (Constructor Injection) tam olarak burada yapılıyor.
-        // Sisteme "Bana bir IHealthService ver" diyoruz.
-        public HealthController(IHealthService healthService)
-        {
-            _healthService = healthService;
-        }
-
+        // 1. GET (Read - Okuma): Sunucudan veri veya bilgi getirmek için kullanılır.
         [HttpGet]
         public IActionResult Get()
         {
-            // Artık veriyi Controller'da üretmiyoruz, servisten alıyoruz
-            var result = _healthService.GetSystemStatus();
-            return Ok(result);
+            return Ok(new { mesaj = "GET metodu çalıştı: Sistem durumu sağlıklı." });
+        }
+
+        // 2. POST (Create - Oluşturma): Sunucuya yeni bir veri göndermek/eklemek için kullanılır.
+        [HttpPost]
+        public IActionResult Post()
+        {
+            return Ok(new { mesaj = "POST metodu çalıştı: Veri ekleme isteği başarıyla alındı." });
+        }
+
+        // 3. PUT (Update - Güncelleme): Sunucudaki var olan bir veriyi değiştirmek/güncellemek için kullanılır.
+        [HttpPut]
+        public IActionResult Put()
+        {
+            return Ok(new { mesaj = "PUT metodu çalıştı: Veri güncelleme isteği başarıyla alındı." });
+        }
+
+        // 4. DELETE (Delete - Silme): Sunucudaki bir veriyi silmek için kullanılır.
+        [HttpDelete]
+        public IActionResult Delete()
+        {
+            return Ok(new { mesaj = "DELETE metodu çalıştı: Veri silme isteği başarıyla alındı." });
         }
     }
 }
