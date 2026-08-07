@@ -1,10 +1,26 @@
-using CoreWebApi.Application.Services.Interfaces;
+// Yeni oluşturduğumuz Repository ve Service'lerin yollarını (referanslarını) ekliyoruz
+using CoreWebApi.Application.Interfaces;
+using CoreWebApi.Application.Services;
 using CoreWebApi.Application.Services.Implementations;
+using CoreWebApi.Application.Services.Interfaces;
+using CoreWebApi.Infrastructure.Data;
+using CoreWebApi.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore; // Bu referansın en üstte olduğundan emin ol
 
 var builder = WebApplication.CreateBuilder(args);
 
-// DI Container'a servisimizi ekliyoruz
+// DI Container'a servislerimizi ekliyoruz
 builder.Services.AddScoped<IHealthService, HealthService>();
+
+// --- YENİ EKLENEN KISIM BAŞLANGIÇ ---
+// Product sözleşmelerimizi ve arka planda çalışacak gerçek sınıflarını sisteme tanıtıyoruz
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
+
+// Veritabanı bağlamımızı (DbContext) SQL Server ayarlarıyla sisteme kaydediyoruz
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // 1. Controller desteğini sisteme ekliyoruz
 builder.Services.AddControllers();
