@@ -1,4 +1,4 @@
-﻿using CoreWebApi.Application.Interfaces;
+using CoreWebApi.Application.Interfaces;
 using CoreWebApi.Domain.Entities;
 
 namespace CoreWebApi.Application.Services
@@ -20,7 +20,7 @@ namespace CoreWebApi.Application.Services
             return _repository.GetAll();
         }
 
-        public Product GetProductById(int id)
+        public Product? GetProductById(int id)
         {
             return _repository.GetById(id);
         }

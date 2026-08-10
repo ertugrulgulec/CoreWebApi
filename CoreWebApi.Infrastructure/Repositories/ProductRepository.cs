@@ -1,4 +1,4 @@
-﻿using CoreWebApi.Application.Interfaces;
+using CoreWebApi.Application.Interfaces;
 using CoreWebApi.Domain.Entities;
 using CoreWebApi.Infrastructure.Data; // AppDbContext'in bulunduğu yer
 
@@ -20,7 +20,7 @@ namespace CoreWebApi.Infrastructure.Repositories
             return _context.Products.ToList();
         }
 
-        public Product GetById(int id)
+        public Product? GetById(int id)
         {
             return _context.Products.Find(id);
         }

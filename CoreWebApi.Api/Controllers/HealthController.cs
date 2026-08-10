@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using CoreWebApi.Application.Services.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CoreWebApi.Api.Controllers
 {
@@ -6,11 +7,19 @@ namespace CoreWebApi.Api.Controllers
     [ApiController]
     public class HealthController : ControllerBase
     {
+        private readonly IHealthService _healthService;
+
+        public HealthController(IHealthService healthService)
+        {
+            _healthService = healthService;
+        }
+
         // 1. GET (Read - Okuma): Sunucudan veri veya bilgi getirmek için kullanılır.
         [HttpGet]
         public IActionResult Get()
         {
-            return Ok(new { mesaj = "GET metodu çalıştı: Sistem durumu sağlıklı." });
+            var status = _healthService.GetSystemStatus();
+            return Ok(status);
         }
 
         // 2. POST (Create - Oluşturma): Sunucuya yeni bir veri göndermek/eklemek için kullanılır.

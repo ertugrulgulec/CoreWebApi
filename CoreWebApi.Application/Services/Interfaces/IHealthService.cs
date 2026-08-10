@@ -1,4 +1,4 @@
-﻿namespace CoreWebApi.Application.Services.Interfaces
+namespace CoreWebApi.Application.Services.Interfaces
 {
     public interface IHealthService
     {

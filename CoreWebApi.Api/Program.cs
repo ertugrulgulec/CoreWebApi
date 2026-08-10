@@ -6,7 +6,6 @@ using CoreWebApi.Application.Services.Interfaces;
 using CoreWebApi.Infrastructure.Data;
 using CoreWebApi.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore; // Bu referansın en üstte olduğundan emin ol
 
 var builder = WebApplication.CreateBuilder(args);
 
