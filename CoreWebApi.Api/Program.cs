@@ -12,17 +12,31 @@ var builder = WebApplication.CreateBuilder(args);
 // DI Container'a servislerimizi ekliyoruz
 builder.Services.AddScoped<IHealthService, HealthService>();
 
-// --- YENİ EKLENEN KISIM BAŞLANGIÇ ---
-// Product sözleşmelerimizi ve arka planda çalışacak gerçek sınıflarını sisteme tanıtıyoruz
+// Product sözleşmelerimizi ve sınıflarını sisteme tanıtıyoruz
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
 
-// Veritabanı bağlamımızı (DbContext) SQL Server ayarlarıyla sisteme kaydediyoruz
+// News sözleşmelerimizi ve sınıflarını sisteme tanıtıyoruz
+builder.Services.AddScoped<INewsRepository, NewsRepository>();
+builder.Services.AddScoped<INewsService, NewsService>();
+
+// Veritabanı bağlamımızı (DbContext) PostgreSQL ayarlarıyla sisteme kaydediyoruz
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("PostgreSQLConnection")));
 
 // 1. Controller desteğini sisteme ekliyoruz
 builder.Services.AddControllers();
+
+// CORS (Cross-Origin Resource Sharing) politikası ekleniyor
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
 // 2. Swagger (Arayüz) desteğini ekliyoruz
 builder.Services.AddEndpointsApiExplorer();
@@ -38,6 +52,7 @@ if (app.Environment.IsDevelopment())
 }
 
 // 4. Güvenlik ve Yönlendirmeler
+app.UseCors("AllowAll");
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
