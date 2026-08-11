@@ -9,7 +9,6 @@ namespace CoreWebApi.Infrastructure.Data
         {
         }
 
-        public DbSet<Product> Products { get; set; }
         public DbSet<News> News { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

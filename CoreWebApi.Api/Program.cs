@@ -1,20 +1,10 @@
-// Yeni oluşturduğumuz Repository ve Service'lerin yollarını (referanslarını) ekliyoruz
 using CoreWebApi.Application.Interfaces;
 using CoreWebApi.Application.Services;
-using CoreWebApi.Application.Services.Implementations;
-using CoreWebApi.Application.Services.Interfaces;
 using CoreWebApi.Infrastructure.Data;
 using CoreWebApi.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// DI Container'a servislerimizi ekliyoruz
-builder.Services.AddScoped<IHealthService, HealthService>();
-
-// Product sözleşmelerimizi ve sınıflarını sisteme tanıtıyoruz
-builder.Services.AddScoped<IProductRepository, ProductRepository>();
-builder.Services.AddScoped<IProductService, ProductService>();
 
 // News sözleşmelerimizi ve sınıflarını sisteme tanıtıyoruz
 builder.Services.AddScoped<INewsRepository, NewsRepository>();
