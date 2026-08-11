@@ -1,3 +1,4 @@
+using CoreWebApi.Application.DTOs;
 using CoreWebApi.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,15 +16,14 @@ namespace CoreWebApi.Api.Controllers
         }
 
         /// <summary>
-        /// PostgreSQL veritabanındaki haberleri sayfalama (pagination) mantığıyla listeler.
+        /// PostgreSQL veritabanındaki haberleri filtreleme, arama ve sayfalama mantığıyla listeler.
         /// </summary>
-        /// <param name="pageNumber">Sayfa Numarası (Varsayılan: 1)</param>
-        /// <param name="pageSize">Sayfadaki Kayıt Sayısı (Varsayılan: 10)</param>
-        /// <returns>Paginated haber verisi (TotalRecords, TotalPages, CurrentPage vb.)</returns>
+        /// <param name="filter">Arama, filtreleme, sıralama ve sayfalama parametrelerini içeren nesne</param>
+        /// <returns>Filtrelenmiş ve sayfalanmış haber verisi (TotalRecords, TotalPages, vb.)</returns>
         [HttpGet]
-        public async Task<IActionResult> GetNews([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetNews([FromQuery] NewsFilterRequestDto filter)
         {
-            var response = await _newsService.GetPagedNewsAsync(page, pageSize);
+            var response = await _newsService.GetPagedNewsAsync(filter);
             return Ok(response);
         }
     }

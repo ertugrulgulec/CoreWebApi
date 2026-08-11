@@ -5,6 +5,6 @@ namespace CoreWebApi.Application.Interfaces
 {
     public interface INewsService
     {
-        Task<PagedResponse<News>> GetPagedNewsAsync(int pageNumber, int pageSize);
+        Task<PagedResponse<News>> GetPagedNewsAsync(NewsFilterRequestDto filter);
     }
 }
