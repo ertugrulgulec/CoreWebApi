@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Text.Json;
 
 namespace CoreWebApi.Api.Middlewares
@@ -18,12 +18,12 @@ namespace CoreWebApi.Api.Middlewares
         {
             try
             {
-                // İstek sorunsuzsa bir sonraki adıma (controller'a vb.) geçmesini sağla
+                // İsteği boru hattındaki bir sonraki middleware bileşenine iletir
                 await _next(context);
             }
             catch (Exception ex)
             {
-                // Bir hata patlarsa kodu durdur, hatayı logla ve özel metodumuza gönder
+                // Oluşan istisnaları yakalar, loglar ve standart hata yanıtını hazırlar
                 _logger.LogError(ex, "Sistemde beklenmeyen bir hata yakalandı!");
                 await HandleExceptionAsync(context, ex);
             }
@@ -31,21 +31,21 @@ namespace CoreWebApi.Api.Middlewares
 
         private static Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
-            // İstemciye (Frontend) döneceğimiz veri tipini JSON olarak ayarlıyoruz
+            // Yanıt içerik tipini JSON olarak belirler
             context.Response.ContentType = "application/json";
 
-            // Hata kodunu 500 (Internal Server Error) olarak belirliyoruz
+            // HTTP durum kodunu 500 Internal Server Error olarak ayarlar
             context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
-            // Dışarıya fırlatacağımız o temiz standart şablon
+            // Standartlaştırılmış hata yanıt modelini oluşturur
             var response = new
             {
                 StatusCode = context.Response.StatusCode,
                 Message = "Sunucu tarafında beklenmedik bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
-                Detail = exception.Message // Geliştirme ortamında hatayı görmek için (Canlıya çıkarken bu satır kaldırılabilir)
+                Detail = exception.Message // Geliştirme ortamında hata detayını görüntülemek için kullanılır
             };
 
-            // Nesnemizi JSON'a çevirip dışarıya yolluyoruz
+            // Yanıt nesnesini JSON formatına dönüştürüp istemciye iletir
             var json = JsonSerializer.Serialize(response);
             return context.Response.WriteAsync(json);
         }

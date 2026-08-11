@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -6,21 +6,21 @@ namespace CoreWebApi.Application.DTOs
 {
     public class NewsFilterRequestDto
     {
-        // Sayfalama (Varsayılan değerleri atıyoruz)
+        // Sayfalama parametreleri (Varsayılan: Page 1, PageSize 10)
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 10;
 
-        // Arama (Başlıkta veya spot metninde kelime arama)
+        // Arama filtresi (Başlık ve spot metni arama)
         public string? SearchTerm { get; set; }
 
-        // Kategori / Domain Filtresi
+        // Kategori / Domain filtresi
         public int? DomainId { get; set; }
 
-        // Tarih Aralığı Filtreleri
+        // Tarih aralığı filtreleri
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
 
-        // Sıralama (True ise en yeni haberler en üstte)
+        // Sıralama yönü (true ise yeniden eskiye, false ise eskiden yeniye)
         public bool IsDescending { get; set; } = true;
     }
 }

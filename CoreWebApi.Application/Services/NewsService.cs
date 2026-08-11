@@ -15,15 +15,15 @@ namespace CoreWebApi.Application.Services
 
         public async Task<PagedResponse<News>> GetPagedNewsAsync(NewsFilterRequestDto filter)
         {
-            // Senin yazdığın o harika güvenlik/doğrulama kuralını DTO üzerinden uyguluyoruz
+            // Sayfalama parametrelerinin doğrulanması ve sınırlandırılması
             if (filter.Page < 1) filter.Page = 1;
             if (filter.PageSize < 1) filter.PageSize = 10;
             if (filter.PageSize > 100) filter.PageSize = 100;
 
-            // Filtre paketini (DTO) olduğu gibi Repository'e gönderiyoruz
+            // Filtre parametrelerinin repository katmanına aktarılması
             var (items, totalCount) = await _newsRepository.GetPagedNewsAsync(filter);
 
-            // Dönen verileri ve DTO'daki sayfa bilgilerini kullanarak yanıtımızı oluşturuyoruz
+            // Filtrelenmiş veri ve sayfalama bilgileri ile yanıt modelinin oluşturulması
             return new PagedResponse<News>(items, filter.Page, filter.PageSize, totalCount);
         }
     }

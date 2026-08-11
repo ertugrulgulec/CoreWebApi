@@ -17,50 +17,50 @@ namespace CoreWebApi.Infrastructure.Repositories
 
         public async Task<(IEnumerable<News> Items, int TotalCount)> GetPagedNewsAsync(NewsFilterRequestDto filter)
         {
-            // 1. Sorguyu başlatıyoruz (Senin eklediğin AsNoTracking ile performansı koruyarak)
+            // 1. Sorgunun başlatılması (AsNoTracking ile okuma performansı optimize edilir)
             var query = _context.News.AsNoTracking().AsQueryable();
 
-            // 2. FİLTRELERİ UYGULAMA
+            // 2. Filtrelerin uygulanması
 
-            // Kelime Arama (Başlıkta veya spot metninde geçiyorsa)
+            // Kelime bazlı arama (Başlık veya spot alanlarında)
             if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
             {
                 var searchTerm = filter.SearchTerm.ToLower();
-                query = query.Where(n => n.Title.ToLower().Contains(searchTerm) || n.Spot.ToLower().Contains(searchTerm));
+                query = query.Where(n => n.Title.ToLower().Contains(searchTerm) || (n.Spot != null && n.Spot.ToLower().Contains(searchTerm)));
             }
 
-            // Domain ID'ye göre filtreleme
+            // Domain ID filtresi
             if (filter.DomainId.HasValue)
             {
                 query = query.Where(n => n.DomainId == filter.DomainId.Value);
             }
 
-            // Başlangıç tarihinden sonrasını getir
+            // Başlangıç tarihi filtresi
             if (filter.StartDate.HasValue)
             {
                 query = query.Where(n => n.NewsDate >= filter.StartDate.Value);
             }
 
-            // Bitiş tarihinden öncesini getir
+            // Bitiş tarihi filtresi
             if (filter.EndDate.HasValue)
             {
                 query = query.Where(n => n.NewsDate <= filter.EndDate.Value);
             }
 
-            // 3. TOPLAM KAYIT SAYISI (Filtrelere takılan haberlerin sayısını alıyoruz)
+            // 3. Filtreye uyan toplam kayıt sayısının hesaplanması
             var totalCount = await query.CountAsync();
 
-            // 4. SIRALAMA (Eskiden yeniye veya yeniden eskiye)
+            // 4. Sıralama işlemlerinin uygulanması
             if (filter.IsDescending)
             {
-                query = query.OrderByDescending(n => n.NewsDate); // En yeniler üstte
+                query = query.OrderByDescending(n => n.NewsDate);
             }
             else
             {
-                query = query.OrderBy(n => n.NewsDate); // En eskiler üstte
+                query = query.OrderBy(n => n.NewsDate);
             }
 
-            // 5. SAYFALAMA VE VERİTABANINA GİTME (Skip ve Take)
+            // 5. Sayfalama işlemlerinin uygulanması (Skip ve Take)
             var items = await query
                 .Skip((filter.Page - 1) * filter.PageSize)
                 .Take(filter.PageSize)
