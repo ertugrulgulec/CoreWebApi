@@ -34,6 +34,9 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+// YAZDIĞIMIZ GLOBAL HATA YAKALAYICIYI DEVREYE ALIYORUZ (En üste koyuyoruz ki tüm hataları kapsasın)
+app.UseMiddleware<CoreWebApi.Api.Middlewares.ExceptionHandlingMiddleware>();
+
 // 3. Eğer geliştirme ortamındaysak Swagger'ı kullan diyoruz
 if (app.Environment.IsDevelopment())
 {
