@@ -16,6 +16,40 @@ namespace CoreWebApi.Api.Controllers
             _context = context;
         }
 
+        // GET: api/haberler/5
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var haber = await _context.News.AsNoTracking().FirstOrDefaultAsync(h => h.Id == id);
+            if (haber == null)
+            {
+                return NotFound(new { message = "Haber bulunamadı." });
+            }
+
+            var icerik = haber.Content ?? string.Empty;
+            var spot = !string.IsNullOrEmpty(haber.Spot)
+                ? haber.Spot
+                : (icerik.Length > 140 ? icerik.Substring(0, 140) + "..." : icerik);
+
+            var haberDto = new HaberDto
+            {
+                Id = haber.Id,
+                Baslik = haber.Title,
+                Icerik = icerik,
+                Ozet = spot,
+                Tarih = haber.NewsDate,
+                Kategori = "Gündem",
+                Kaynak = "Web Crawler",
+                GorselUrl = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000&auto=format&fit=crop",
+                Url = haber.NewsUrl,
+                MansetMi = false,
+                OkumaSuresi = $"{Math.Max(2, icerik.Length / 250)} dk",
+                OkunmaSayisi = 1000 + (haber.Id * 37) % 9000
+            };
+
+            return Ok(haberDto);
+        }
+
         // GET: api/haberler/ara?keyword=yapay+zeka&category=Teknoloji
         [HttpGet("ara")]
         public async Task<IActionResult> HaberAra([FromQuery] string? keyword, [FromQuery] string? category)
