@@ -10,8 +10,9 @@ namespace CoreWebApi.Infrastructure.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
-            // Tasarım zamanı (Design-time) EF Core işlemleri için PostgreSQL (Npgsql) bağlantı yapılandırması
-            optionsBuilder.UseNpgsql("Host=167.172.198.135;Port=5432;Database=ertugrul-test;Username=medusa;Password=RDlSYMiZVibsB4LFa;Ssl Mode=Require;Trust Server Certificate=true;");
+            var connStr = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                ?? "Host=postgres-db;Port=5432;Database=ertugrul-test;Username=medusa;Password=RDlSYMiZVibsB4LFa;Ssl Mode=Prefer;Trust Server Certificate=true;";
+            optionsBuilder.UseNpgsql(connStr);
 
             return new AppDbContext(optionsBuilder.Options);
         }

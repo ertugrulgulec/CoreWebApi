@@ -1,4 +1,5 @@
 using CoreWebApi.Application.DTOs;
+using CoreWebApi.Application.Interfaces;
 using CoreWebApi.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,16 +11,25 @@ namespace CoreWebApi.Api.Controllers
     public class HaberlerController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IRedisCacheService _cacheService;
 
-        public HaberlerController(AppDbContext context)
+        public HaberlerController(AppDbContext context, IRedisCacheService cacheService)
         {
             _context = context;
+            _cacheService = cacheService;
         }
 
         // GET: api/haberler/5
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
+            string cacheKey = $"news_detail_{id}";
+            var cachedNews = await _cacheService.GetAsync<HaberDto>(cacheKey);
+            if (cachedNews != null)
+            {
+                return Ok(cachedNews);
+            }
+
             var haber = await _context.News.AsNoTracking().FirstOrDefaultAsync(h => h.Id == id);
             if (haber == null)
             {
@@ -47,6 +57,8 @@ namespace CoreWebApi.Api.Controllers
                 OkunmaSayisi = 1000 + (haber.Id * 37) % 9000
             };
 
+            await _cacheService.SetAsync(cacheKey, haberDto, TimeSpan.FromMinutes(10));
+
             return Ok(haberDto);
         }
 
@@ -54,7 +66,18 @@ namespace CoreWebApi.Api.Controllers
         [HttpGet("ara")]
         public async Task<IActionResult> HaberAra([FromQuery] string? keyword, [FromQuery] string? category)
         {
+            string cacheKey = $"news_search_{keyword?.ToLower() ?? "all"}_{category?.ToLower() ?? "all"}";
+            var cachedList = await _cacheService.GetAsync<List<HaberDto>>(cacheKey);
+            if (cachedList != null && cachedList.Count > 0)
+            {
+                return Ok(cachedList);
+            }
+
             var query = _context.News.AsNoTracking().AsQueryable();
+
+            // Son 2 güne ait haberlerin filtrelenmesi (2 günlük haber tutma kuralı)
+            var cutOffDate = DateTime.UtcNow.AddDays(-2);
+            query = query.Where(h => (h.NewsDate != default ? h.NewsDate : h.CreatedAt) >= cutOffDate);
 
             // 1. Arama Kelimesi Filtresi (Başlık, Spot veya İçerikte arar)
             if (!string.IsNullOrWhiteSpace(keyword))
@@ -96,6 +119,11 @@ namespace CoreWebApi.Api.Controllers
                     OkunmaSayisi = 1000 + (h.Id * 37) % 9000
                 };
             }).ToList();
+
+            if (haberler.Count > 0)
+            {
+                await _cacheService.SetAsync(cacheKey, haberler, TimeSpan.FromMinutes(5));
+            }
 
             return Ok(haberler);
         }
